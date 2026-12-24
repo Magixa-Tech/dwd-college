@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>بوابة الدكتور — DWD</title>
+<link rel="icon" href="../assets/img/favicon.svg" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+<div class="demo-bar" id="demo-bar"></div>
+
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="../index.html">
+      <img src="../assets/img/logo.svg" alt="DWD" />
+      <span>DWD<small>بوابة الدكتور</small></span>
+    </a>
+    <nav class="side-nav">
+      <a href="#overview" class="on" data-sec="overview"><span data-i="home"></span> نظرة عامة</a>
+      <a href="#mycourses" data-sec="mycourses"><span data-i="book"></span> موادي</a>
+      <a href="#roster" data-sec="roster"><span data-i="users"></span> الطلبة</a>
+      <a href="#attendance" data-sec="attendance"><span data-i="pin"></span> الحضور</a>
+    </nav>
+    <div class="side-foot">
+      <button class="btn btn-ghost btn-sm" style="width:100%" id="logout"><span data-i="logout"></span> خروج</button>
+      <p style="margin-top:10px;line-height:1.5">بيانات تجريبية<br />عرض توضيحي فقط</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="hello">أهلًا</h1>
+        <div class="sub" id="subline">—</div>
+      </div>
+      <div class="user-chip" id="user-chip"></div>
+    </div>
+
+    <section id="overview">
+      <div class="kpis">
+        <div class="kpi"><div class="k">موادي</div><div class="v" id="k-courses">—</div><div class="d">الفصل الحالي</div></div>
+        <div class="kpi"><div class="k">طلبة عندي</div><div class="v" id="k-students">—</div><div class="d">في كل المواد</div></div>
+        <div class="kpi"><div class="k">متوسط الحضور</div><div class="v" id="k-att">—</div><div class="d">آخر ٦ محاضرات</div></div>
+        <div class="kpi"><div class="k">تكليفات منشورة</div><div class="v" id="k-tasks">—</div><div class="d">مفتوحة للطلبة</div></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel" id="mycourses">
+        <div class="panel-head"><h3>موادي</h3><span style="font-size:12.5px;color:var(--dim)">اختار مادة تشوف طلبتها</span></div>
+        <div class="course-list" id="course-list"></div>
+      </section>
+
+      <section class="panel" id="attendance">
+        <div class="panel-head"><h3>جلسة الحضور</h3></div>
+        <div id="session-box">
+          <p style="color:var(--muted);font-size:13.5px;margin:0 0 14px">
+            جلسة الحضور بتفتح لدقايق محددة، وبس الطلبة اللي جوه نطاق القاعة (<span id="radius">150</span> متر) يقدروا يسجّلوا.
+          </p>
+          <button class="btn btn-primary" id="start-session" style="width:100%">ابدأ جلسة حضور</button>
+          <div id="live" style="display:none;margin-top:16px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <span class="badge ok">جلسة مفتوحة</span>
+              <span id="countdown" style="font-weight:900;font-variant-numeric:tabular-nums">15:00</span>
+            </div>
+            <div class="progress"><span id="cd-bar" style="width:100%"></span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px;color:var(--muted)">
+              <span>كود الجلسة</span><code id="session-code" style="letter-spacing:3px;font-size:15px">——</code>
+            </div>
+            <div style="margin-top:12px;font-size:13px;color:var(--muted)">سجّلوا حضور: <b id="checkins" style="color:#6ee7b7">0</b></div>
+            <button class="btn btn-ghost btn-sm" id="stop-session" style="width:100%;margin-top:12px">أغلق الجلسة</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" id="roster">
+      <div class="panel-head">
+        <h3 id="roster-title">طلبة المادة</h3>
+        <span style="font-size:12.5px;color:var(--dim)" id="roster-sub"></span>
+      </div>
+      <div style="overflow-x:auto"><table class="tbl" id="roster-table"></table></div>
+    </section>
+
+    <div class="disclaimer">بيانات تجريبية بالكامل — الأسماء والدرجات وهمية، والجلسة هنا محاكاة للعرض.</div>
+  </main>
+</div>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/seed.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script>
+(async function () {
+  /* وضع المعاينة: ?demo=1 بيدخل بحساب العرض (في وضع العرض المحلي بس) */
+  if (!DWD.live && new URLSearchParams(location.search).get("demo")) {
+    var a = (DWD_CONFIG.demoAccounts || []).find(function (x) { return x.role === "doctor"; });
+    if (a) { try { await DWD.signIn(a.email, a.password); } catch (e) {} }
+  }
+  var me = await DWD.requireRole("doctor");
+  if (!me) return;
+  var col = DWD.college(me.college);
+  var S = DWD.seed();
+
+  document.querySelectorAll("[data-i]").forEach(function (el) { el.innerHTML = DWDUI.ICONS[el.dataset.i] || ""; });
+  document.getElementById("demo-bar").innerHTML =
+    "⚠️ <span><b>بيانات تجريبية:</b> " + DWD_CONFIG.brand.demoNotice + "</span>";
+
+  document.getElementById("hello").textContent = "أهلًا " + me.name.replace("د. ", "").split(" ")[0];
+  document.getElementById("subline").textContent = col.name + " · " + (me.title || "عضو هيئة تدريس");
+  document.getElementById("user-chip").innerHTML =
+    '<div style="text-align:start"><div class="nm">' + me.name + '</div><div class="rl">' + (me.title || "دكتور") + "</div></div>" +
+    DWDUI.avatar(me.name, me.color);
+  document.getElementById("radius").textContent = DWD_CONFIG.platform.attendanceRadius;
+
+  var myCourses = DWD.doctorCourses(me.id);
+  var allStudents = [];
+  myCourses.forEach(function (c) { allStudents = allStudents.concat(DWD.courseStudents(c.id)); });
+  var uniq = {};
+  allStudents.forEach(function (s) { uniq[s.id] = s; });
+  var totalStudents = Object.keys(uniq).length;
+
+  var attTotals = { present: 0, total: 0 };
+  allStudents.forEach(function (s) {
+    var a = DWD.studentAttendance(s.id);
+    attTotals.present += a.present; attTotals.total += a.total;
+  });
+  var taskCount = myCourses.reduce(function (t, c) {
+    return t + (S.assignments || []).filter(function (a) { return a.course_id === c.id; }).length;
+  }, 0);
+
+  document.getElementById("k-courses").textContent = myCourses.length;
+  document.getElementById("k-students").textContent = totalStudents;
+  document.getElementById("k-att").textContent = attTotals.total ? Math.round(100 * attTotals.present / attTotals.total) + "%" : "—";
+  document.getElementById("k-tasks").textContent = taskCount;
+
+  document.getElementById("course-list").innerHTML = myCourses.map(function (c) {
+    var n = DWD.courseStudents(c.id).length;
+    return '<div class="course-item" data-course="' + c.id + '" style="cursor:pointer">' +
+      '<div style="width:6px;height:38px;border-radius:99px;background:' + col.color + '"></div>' +
+      '<div><div class="ci-code">' + c.code + ' · ' + c.credits + ' ساعات</div><div class="ci-name">' + c.name + '</div>' +
+      '<div class="ci-doc">' + c.day + " " + c.slot + " · " + c.room + "</div></div>" +
+      '<div class="spacer"></div><span class="badge mute">' + n + " طالب</span></div>";
+  }).join("") || '<div class="empty">مفيش مواد مسندة ليك</div>';
+
+  function renderRoster(courseId) {
+    var c = myCourses.find(function (x) { return x.id === courseId; }) || myCourses[0];
+    if (!c) return;
+    var students = DWD.courseStudents(c.id);
+    document.getElementById("roster-title").textContent = "طلبة " + c.code + " — " + c.name;
+    document.getElementById("roster-sub").textContent = students.length + " طالب";
+
+    var rows = students.map(function (s) {
+      var a = DWD.studentAttendance(s.id);
+      var g = DWD.studentGrades(s.id).find(function (x) { return x.course.id === c.id; }) || { pct: 0, grade: "—" };
+      var cls = a.pct >= 80 ? "ok" : a.pct >= 60 ? "warn" : "bad";
+      return "<tr><td>" + DWDUI.avatar(s.name, s.color, "sm") + "</td><td>" + s.name + "</td><td>" + s.student_no +
+        '</td><td><span class="badge ' + cls + '">' + a.pct + "%</span></td><td>" + g.pct + "% · " + g.grade + "</td></tr>";
+    }).join("");
+
+    document.getElementById("roster-table").innerHTML =
+      "<thead><tr><th></th><th>الطالب</th><th>رقم الطالب</th><th>الحضور</th><th>الدرجة</th></tr></thead><tbody>" + rows + "</tbody>";
+  }
+
+  document.querySelectorAll("[data-course]").forEach(function (el) {
+    el.addEventListener("click", function () {
+      document.querySelectorAll("[data-course]").forEach(function (x) { x.style.borderColor = ""; });
+      el.style.borderColor = col.color;
+      renderRoster(el.dataset.course);
+      document.getElementById("roster").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  if (myCourses.length) renderRoster(myCourses[0].id);
+
+  /* ---- demo attendance session ---- */
+  var timer = null;
+  var total = DWD_CONFIG.platform.attendanceWindowMinutes * 60;
+  document.getElementById("start-session").addEventListener("click", function () {
+    var code = String(Math.floor(100000 + Math.random() * 899999));
+    document.getElementById("session-code").textContent = code;
+    document.getElementById("live").style.display = "block";
+    document.getElementById("start-session").style.display = "none";
+    var left = total;
+    document.getElementById("checkins").textContent = "0";
+    if (timer) clearInterval(timer);
+    timer = setInterval(function () {
+      left--;
+      var m = String(Math.floor(left / 60)).padStart(2, "0");
+      var s = String(left % 60).padStart(2, "0");
+      document.getElementById("countdown").textContent = m + ":" + s;
+      document.getElementById("cd-bar").style.width = Math.max(0, (left / total) * 100) + "%";
+      if (left <= 0) { clearInterval(timer); stopSession(); }
+    }, 1000);
+    /* محاكاة تسجيل الطلبة */
+    var roster = DWD.courseStudents((myCourses[0] || {}).id);
+    var n = 0;
+    var sim = setInterval(function () {
+      if (document.getElementById("live").style.display === "none") { clearInterval(sim); return; }
+      n++;
+      document.getElementById("checkins").textContent = n;
+      if (n >= Math.min(roster.length, 14)) clearInterval(sim);
+    }, 1400);
+  });
+
+  function stopSession() {
+    if (timer) clearInterval(timer);
+    document.getElementById("live").style.display = "none";
+    document.getElementById("start-session").style.display = "inline-flex";
+  }
+  document.getElementById("stop-session").addEventListener("click", stopSession);
+
+  document.querySelectorAll(".side-nav a").forEach(function (a) {
+    a.addEventListener("click", function () {
+      document.querySelectorAll(".side-nav a").forEach(function (x) { x.classList.remove("on"); });
+      a.classList.add("on");
+    });
+  });
+  document.getElementById("logout").addEventListener("click", function () { DWD.signOut(); });
+})();
+</script>
+</body>
+</html>

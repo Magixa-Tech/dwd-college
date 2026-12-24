@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>تسجيل الدخول — DWD</title>
+<link rel="icon" href="assets/img/favicon.svg" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+<div data-demo-bar></div>
+<header data-nav data-root=""></header>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+      <img src="assets/img/logo.svg" width="44" height="44" alt="DWD" />
+      <div>
+        <h1 style="margin:0">تسجيل الدخول</h1>
+        <p class="sub" style="margin:0">بوابة الطالب والدكتور — حساب واحد لكل دور</p>
+      </div>
+    </div>
+
+    <div class="role-switch">
+      <button type="button" data-role="student" class="on">طالب</button>
+      <button type="button" data-role="doctor">دكتور</button>
+    </div>
+
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="email">البريد الجامعي</label>
+        <input id="email" type="email" dir="ltr" placeholder="s001@dwd.demo" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="password">كلمة المرور</label>
+        <input id="password" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+      <button class="btn btn-primary" type="submit" id="submit-btn">دخول</button>
+      <div class="form-err" id="err"></div>
+    </form>
+
+    <div class="demo-box">
+      <div style="margin-bottom:8px"><b>حسابات تجريبية</b> — البيانات كلها وهمية</div>
+      <div class="row">
+        <span>طالب: <code>s001@dwd.demo</code></span>
+        <button type="button" data-fill="student">استخدم</button>
+      </div>
+      <div class="row">
+        <span>دكتور: <code>d001@dwd.demo</code></span>
+        <button type="button" data-fill="doctor">استخدم</button>
+      </div>
+      <div class="row" style="border-top:1px solid rgba(255,255,255,.07);margin-top:6px;padding-top:8px">
+        <span>كلمة المرور للاتنين</span>
+        <code id="demo-pass">DwdDemo#2026</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer data-footer data-root=""></footer>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/seed.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var accs = DWD_CONFIG.demoAccounts || [];
+    var pass = (accs[0] && accs[0].password) || "";
+    document.getElementById("demo-pass").textContent = pass;
+
+    var email = document.getElementById("email");
+    var password = document.getElementById("password");
+    var err = document.getElementById("err");
+    var btn = document.getElementById("submit-btn");
+
+    function pick(role) {
+      var a = accs.find(function (x) { return x.role === role; }) || accs[0];
+      email.value = a.email;
+      password.value = a.password;
+      document.querySelectorAll(".role-switch button").forEach(function (b) {
+        b.classList.toggle("on", b.dataset.role === role);
+      });
+    }
+    document.querySelectorAll(".role-switch button").forEach(function (b) {
+      b.addEventListener("click", function () { pick(b.dataset.role); });
+    });
+    document.querySelectorAll("[data-fill]").forEach(function (b) {
+      b.addEventListener("click", function () { pick(b.dataset.fill); });
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      err.classList.remove("show");
+      btn.disabled = true;
+      btn.textContent = "بيتحقق…";
+      try {
+        var p = await DWD.signIn(email.value, password.value);
+        location.href = p.role === "doctor" ? "portal/doctor.html" : "portal/student.html";
+      } catch (ex) {
+        err.textContent = ex.message || "حصل خطأ، جرّب تاني.";
+        err.classList.add("show");
+        btn.disabled = false;
+        btn.textContent = "دخول";
+      }
+    });
+
+    /* لو داخل بالفعل */
+    DWD.currentUser().then(function (u) {
+      if (u) location.href = u.role === "doctor" ? "portal/doctor.html" : "portal/student.html";
+    });
+  });
+</script>
+</body>
+</html>
