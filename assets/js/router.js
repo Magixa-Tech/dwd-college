@@ -61,7 +61,15 @@
     else window.DWD_ROUTE = {};
 
     await loadScript("/views/" + name + ".js?v=" + Date.now());
-    document.dispatchEvent(new Event("DOMContentLoaded"));
+    try { document.dispatchEvent(new Event("DOMContentLoaded")); } catch (e) { console.error(e); }
+    /* الشبكة والفوتار بيتولّدوا هنا صراحةً بعد حقن الصفحة */
+    try {
+      if (window.DWDUI) {
+        DWDUI.renderChrome();
+        DWDUI.reveal();
+        DWDUI.counters();
+      }
+    } catch (e) { console.error("chrome render failed", e); }
 
     if (route.hash) {
       const el = document.querySelector(route.hash);
