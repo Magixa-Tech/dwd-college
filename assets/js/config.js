@@ -4,6 +4,23 @@
    ========================================================================== */
 window.DWD_CONFIG = {
 
+  /* ======================================================================
+     المتغير الوحيد اللي بيتغير لكل نشر: الجهة (tenant)
+     نفس الكود بيتنشر لكل جهة، والفرق بس في الداتا والاسم واللون.
+     ====================================================================== */
+  tenant: "dwd",   // dwd | workers-un | batu
+
+  tenants: {
+    dwd: {
+      name: "DWD",
+      nameAr: "مجمع DWD التعليمي",
+      tagline: "ثلاث كليات، منصة واحدة",
+    },
+    // الجهات التانية بتتضاف هنا لما يبقى ليها داتا معتمدة — الكود مش بيتغير
+    // "workers-un": { name: "...", nameAr: "...", tagline: "..." },
+    // "batu":       { name: "...", nameAr: "...", tagline: "..." },
+  },
+
   /* ---- الهوية ---- */
   brand: {
     name: "DWD",
@@ -72,4 +89,15 @@ window.DWD_CONFIG = {
     attendanceWindowMinutes: 15,
     passMark: 50,
   },
+
+  /* تطبيق الجهة المختارة — مفيش أي كود تاني محتاج يتغير */
+  applyTenant: function () {
+    const t = (this.tenants || {})[this.tenant];
+    if (!t) return;
+    this.brand.name = t.name || this.brand.name;
+    this.brand.nameAr = t.nameAr || this.brand.nameAr;
+    this.brand.tagline = t.tagline || this.brand.tagline;
+  },
 };
+
+window.DWD_CONFIG.applyTenant();
