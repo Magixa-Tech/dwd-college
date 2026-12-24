@@ -206,6 +206,13 @@ for c in courses:
         })
 
 # ---------- submissions / grades ----------
+# كل طالب عنده مادة واحدة "ضعيفة" بنسبة 12% (عشان يبقى فيه رسوب واقعي، مش كل الطلبة شاطرين)
+WEAK = {}
+for st in students:
+    pool = [c for c in courses if c["college"] == st["college"]]
+    if pool and random.random() < 0.12:
+        WEAK[st["id"]] = random.choice(pool)["id"]
+
 submissions = []
 for a in assignments:
     roster = [e["student_id"] for e in enrollments if e["course_id"] == a["course_id"]]
@@ -217,7 +224,10 @@ for a in assignments:
                 continue
         elif r < 0.12:
             continue  # not submitted
-        score = round(random.uniform(0.55, 1.0) * a["max_score"], 1)
+        if WEAK.get(sid) == a["course_id"]:
+            score = round(random.uniform(0.42, 0.56) * a["max_score"], 1)
+        else:
+            score = round(random.uniform(0.66, 1.0) * a["max_score"], 1)
         submissions.append({
             "id": uid(f"sub:{a['id']}:{sid}"),
             "assignment_id": a["id"],
@@ -269,6 +279,31 @@ announcements = [
      "body": "تم نشر جدول امتحانات الفصل الحالي في صفحة كل كلية. راجع موادك قبل نهاية الأسبوع.",
      "created_at": "2026-12-18T08:00:00"},
 ]
+
+# ---------- GPA من الدرجات الفعلية ----------
+GRADE_POINT = [(90, 4.0), (85, 3.7), (80, 3.3), (75, 3.0), (70, 2.7), (65, 2.4), (60, 2.0), (0, 0.0)]
+ASSIGN_MAX = {a["id"]: a["max_score"] for a in assignments}
+ASSIGN_COURSE = {a["id"]: a["course_id"] for a in assignments}
+COURSE_CREDITS = {c["id"]: c["credits"] for c in courses}
+
+for st in students:
+    per_course = {}
+    for sub in submissions:
+        if sub["student_id"] != st["id"] or sub["score"] is None:
+            continue
+        cid = ASSIGN_COURSE[sub["assignment_id"]]
+        got, mx = per_course.get(cid, (0.0, 0.0))
+        per_course[cid] = (got + sub["score"], mx + ASSIGN_MAX[sub["assignment_id"]])
+    total_pts, total_cr = 0.0, 0
+    for cid, (got, mx) in per_course.items():
+        if not mx:
+            continue
+        pct = 100.0 * got / mx
+        gp = next(g for lim, g in GRADE_POINT if pct >= lim)
+        cr = COURSE_CREDITS.get(cid, 3)
+        total_pts += gp * cr
+        total_cr += cr
+    st["gpa"] = round(total_pts / total_cr, 2) if total_cr else 2.0
 
 # ---------- per-student aggregates (for the portal) ----------
 def student_stats(sid):

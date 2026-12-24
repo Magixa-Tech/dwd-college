@@ -192,7 +192,8 @@
       const got = subs.reduce((t, s) => t + (s.score || 0), 0);
       const max = subs.reduce((t, s) => t + (((S.assignments || []).find((a) => a.id === s.assignment_id) || {}).max_score || 0), 0);
       const pct = max ? Math.round((got / max) * 100) : 0;
-      const grade = pct >= 90 ? "A" : pct >= 80 ? "B+" : pct >= 70 ? "B" : pct >= 60 ? "C" : pct >= 50 ? "D" : "F";
+      const grade = pct >= 90 ? "A" : pct >= 85 ? "A-" : pct >= 80 ? "B+" : pct >= 75 ? "B"
+        : pct >= 70 ? "C+" : pct >= 65 ? "C" : pct >= 60 ? "D" : "F";
       return { course: c, got: Math.round(got), max, pct, grade, graded: subs.length };
     });
   }
