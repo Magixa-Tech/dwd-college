@@ -115,14 +115,14 @@
     document.querySelectorAll("[data-count]").forEach((el) => {
       const target = parseInt(el.dataset.count, 10);
       const suffix = el.dataset.suffix || "";
-      if (reduced()) { el.textContent = target.toLocaleString("ar-EG") + suffix; return; }
+      if (reduced()) { el.textContent = target.toLocaleString("en-US") + suffix; return; }
       let start = null;
       const dur = 1400;
       function step(ts) {
         if (!start) start = ts;
         const p = Math.min((ts - start) / dur, 1);
         const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(target * eased).toLocaleString("ar-EG") + suffix;
+        el.textContent = Math.round(target * eased).toLocaleString("en-US") + suffix;
         if (p < 1) requestAnimationFrame(step);
       }
       requestAnimationFrame(step);

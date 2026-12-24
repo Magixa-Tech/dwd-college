@@ -218,7 +218,9 @@
   function fmtDate(iso) {
     if (!iso) return "—";
     const d = new Date(iso);
-    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+    const months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+    return d.getDate() + " " + months[d.getMonth()];
   }
   function daysLeft(iso) {
     const d = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);
