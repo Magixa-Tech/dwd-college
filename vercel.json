@@ -1,0 +1,14 @@
+{
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/login", "destination": "/login.html" },
+    { "source": "/portal", "destination": "/login.html" },
+    { "source": "/portal/login", "destination": "/login.html" },
+    { "source": "/portal/student", "destination": "/portal/student.html" },
+    { "source": "/portal/doctor", "destination": "/portal/doctor.html" },
+    { "source": "/colleges/computing", "destination": "/colleges/computing.html" },
+    { "source": "/colleges/engineering", "destination": "/colleges/engineering.html" },
+    { "source": "/colleges/business", "destination": "/colleges/business.html" }
+  ]
+}
