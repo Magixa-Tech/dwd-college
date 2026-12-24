@@ -1,0 +1,52 @@
+<div data-demo-bar></div>
+<header data-nav data-root="../"></header>
+
+<section class="hero" style="padding-bottom:10px">
+  <div class="wrap">
+    <a href="/#colleges" style="color:var(--muted);font-size:13.5px">→ كل الكليات</a>
+    <div style="display:flex;align-items:center;gap:16px;margin:18px 0 8px;flex-wrap:wrap">
+      <div class="cc-icon" style="--c:#3B82F6;margin:0" id="college-icon"></div>
+      <h1 class="hero-title" style="font-size:clamp(26px,3.4vw,40px);margin:0" id="college-name"></h1>
+    </div>
+    <p class="lead" id="college-desc" style="max-width:70ch"></p>
+    <div class="stats" style="margin-top:26px">
+      <div class="stat"><div class="n" id="s-students">—</div><div class="l">طالب</div></div>
+      <div class="stat"><div class="n" id="s-doctors">—</div><div class="l">عضو هيئة تدريس</div></div>
+      <div class="stat"><div class="n" id="s-courses">—</div><div class="l">مادة</div></div>
+      <div class="stat"><div class="n">4</div><div class="l">سنين دراسية</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">البرامج</span><h2>برامج الكلية</h2></div>
+    <div class="features" id="programs"></div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <div class="grid-2">
+      <div class="panel reveal">
+        <div class="panel-head"><h3>المواد الدراسية</h3><span style="font-size:12.5px;color:var(--dim)" id="courses-count"></span></div>
+        <div style="overflow-x:auto"><table class="tbl" id="courses-table"></table></div>
+      </div>
+      <div class="panel reveal">
+        <div class="panel-head"><h3>أعضاء هيئة التدريس</h3></div>
+        <div id="doctors-list" class="course-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <div><h3>ادخل على بوابة الكلية</h3><p>حساب طالب أو دكتور — البيانات تجريبية بالكامل.</p></div>
+      <a class="btn btn-primary" href="/login.html">تسجيل الدخول</a>
+    </div>
+  </div>
+</section>
+
+<footer data-footer data-root="../"></footer>

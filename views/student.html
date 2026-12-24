@@ -1,0 +1,78 @@
+<div class="demo-bar" id="demo-bar"></div>
+
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo.svg" alt="DWD" />
+      <span>DWD<small>بوابة الطالب</small></span>
+    </a>
+    <nav class="side-nav">
+      <a href="#overview" class="on" data-sec="overview"><span data-i="home"></span> نظرة عامة</a>
+      <a href="#courses" data-sec="courses"><span data-i="book"></span> موادي</a>
+      <a href="#tasks" data-sec="tasks"><span data-i="task"></span> التكليفات</a>
+      <a href="#attendance" data-sec="attendance"><span data-i="pin"></span> الحضور</a>
+      <a href="#grades" data-sec="grades"><span data-i="grade"></span> الدرجات</a>
+      <a href="#news" data-sec="news"><span data-i="cal"></span> الإعلانات</a>
+    </nav>
+    <div class="side-foot">
+      <button class="btn btn-ghost btn-sm" style="width:100%" id="logout"><span data-i="logout"></span> خروج</button>
+      <p style="margin-top:10px;line-height:1.5">بيانات تجريبية<br />عرض توضيحي فقط</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="hello">أهلًا</h1>
+        <div class="sub" id="subline">—</div>
+      </div>
+      <div class="user-chip" id="user-chip"></div>
+    </div>
+
+    <!-- KPIs -->
+    <section id="overview">
+      <div class="kpis">
+        <div class="kpi"><div class="k">المعدل التراكمي</div><div class="v" id="k-gpa">—</div><div class="d">من 4.00</div></div>
+        <div class="kpi"><div class="k">نسبة الحضور</div><div class="v" id="k-att">—</div><div class="d" id="k-att-d">—</div></div>
+        <div class="kpi"><div class="k">تكليفات مستحقة</div><div class="v" id="k-due">—</div><div class="d">خلال الفصل الحالي</div></div>
+        <div class="kpi"><div class="k">مواد مسجّلة</div><div class="v" id="k-courses">—</div><div class="d" id="k-courses-d">—</div></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <!-- COURSES -->
+      <section class="panel" id="courses">
+        <div class="panel-head"><h3>موادي</h3><span style="font-size:12.5px;color:var(--dim)" id="courses-sub"></span></div>
+        <div class="course-list" id="course-list"></div>
+      </section>
+
+      <!-- TASKS -->
+      <section class="panel" id="tasks">
+        <div class="panel-head"><h3>التكليفات القادمة</h3></div>
+        <div id="task-list"></div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <!-- ATTENDANCE -->
+      <section class="panel" id="attendance">
+        <div class="panel-head"><h3>سجل الحضور</h3><span class="badge ok" id="att-badge">—</span></div>
+        <div style="overflow-x:auto"><table class="tbl" id="att-table"></table></div>
+      </section>
+
+      <!-- NEWS -->
+      <section class="panel" id="news">
+        <div class="panel-head"><h3>إعلانات الكلية</h3></div>
+        <div id="news-list" class="course-list"></div>
+      </section>
+    </div>
+
+    <!-- GRADES -->
+    <section class="panel" id="grades">
+      <div class="panel-head"><h3>الدرجات</h3><span style="font-size:12.5px;color:var(--dim)">درجات التكليفات مجمّعة على المادة</span></div>
+      <div style="overflow-x:auto"><table class="tbl" id="grades-table"></table></div>
+    </section>
+
+    <div class="disclaimer">بيانات تجريبية بالكامل — الأسماء والدرجات وأرقام الطلاب وهمية.</div>
+  </main>
+</div>

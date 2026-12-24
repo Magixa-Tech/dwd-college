@@ -87,7 +87,7 @@
   async function signOut() {
     if (live) { try { await client().auth.signOut(); } catch (e) {} }
     clear(); LIVE = null; me = null;
-    location.href = root() + "login.html";
+    location.href = "/login";
   }
 
   async function currentUser() {
@@ -107,9 +107,9 @@
 
   async function requireRole(role) {
     const u = await currentUser();
-    if (!u) { location.href = root() + "login.html"; return null; }
+    if (!u) { location.href = "/login"; return null; }
     if (role && u.role !== role) {
-      location.href = root() + "portal/" + (u.role === "doctor" ? "doctor.html" : "student.html");
+      location.href = "/portal/" + (u.role === "doctor" ? "doctor" : "student");
       return null;
     }
     await loadUserData(u);

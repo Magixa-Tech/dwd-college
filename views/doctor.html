@@ -1,0 +1,78 @@
+<div class="demo-bar" id="demo-bar"></div>
+
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo.svg" alt="DWD" />
+      <span>DWD<small>بوابة الدكتور</small></span>
+    </a>
+    <nav class="side-nav">
+      <a href="#overview" class="on" data-sec="overview"><span data-i="home"></span> نظرة عامة</a>
+      <a href="#mycourses" data-sec="mycourses"><span data-i="book"></span> موادي</a>
+      <a href="#roster" data-sec="roster"><span data-i="users"></span> الطلبة</a>
+      <a href="#attendance" data-sec="attendance"><span data-i="pin"></span> الحضور</a>
+    </nav>
+    <div class="side-foot">
+      <button class="btn btn-ghost btn-sm" style="width:100%" id="logout"><span data-i="logout"></span> خروج</button>
+      <p style="margin-top:10px;line-height:1.5">بيانات تجريبية<br />عرض توضيحي فقط</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="hello">أهلًا</h1>
+        <div class="sub" id="subline">—</div>
+      </div>
+      <div class="user-chip" id="user-chip"></div>
+    </div>
+
+    <section id="overview">
+      <div class="kpis">
+        <div class="kpi"><div class="k">موادي</div><div class="v" id="k-courses">—</div><div class="d">الفصل الحالي</div></div>
+        <div class="kpi"><div class="k">طلبة عندي</div><div class="v" id="k-students">—</div><div class="d">في كل المواد</div></div>
+        <div class="kpi"><div class="k">متوسط الحضور</div><div class="v" id="k-att">—</div><div class="d">آخر 6 محاضرات</div></div>
+        <div class="kpi"><div class="k">تكليفات منشورة</div><div class="v" id="k-tasks">—</div><div class="d">مفتوحة للطلبة</div></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel" id="mycourses">
+        <div class="panel-head"><h3>موادي</h3><span style="font-size:12.5px;color:var(--dim)">اختار مادة تشوف طلبتها</span></div>
+        <div class="course-list" id="course-list"></div>
+      </section>
+
+      <section class="panel" id="attendance">
+        <div class="panel-head"><h3>جلسة الحضور</h3></div>
+        <div id="session-box">
+          <p style="color:var(--muted);font-size:13.5px;margin:0 0 14px">
+            جلسة الحضور بتفتح لدقايق محددة، وبس الطلبة اللي جوه نطاق القاعة (<span id="radius">150</span> متر) يقدروا يسجّلوا.
+          </p>
+          <button class="btn btn-primary" id="start-session" style="width:100%">ابدأ جلسة حضور</button>
+          <div id="live" style="display:none;margin-top:16px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <span class="badge ok">جلسة مفتوحة</span>
+              <span id="countdown" style="font-weight:900;font-variant-numeric:tabular-nums">15:00</span>
+            </div>
+            <div class="progress"><span id="cd-bar" style="width:100%"></span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px;color:var(--muted)">
+              <span>كود الجلسة</span><code id="session-code" style="letter-spacing:3px;font-size:15px">——</code>
+            </div>
+            <div style="margin-top:12px;font-size:13px;color:var(--muted)">سجّلوا حضور: <b id="checkins" style="color:#6ee7b7">0</b></div>
+            <button class="btn btn-ghost btn-sm" id="stop-session" style="width:100%;margin-top:12px">أغلق الجلسة</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" id="roster">
+      <div class="panel-head">
+        <h3 id="roster-title">طلبة المادة</h3>
+        <span style="font-size:12.5px;color:var(--dim)" id="roster-sub"></span>
+      </div>
+      <div style="overflow-x:auto"><table class="tbl" id="roster-table"></table></div>
+    </section>
+
+    <div class="disclaimer">بيانات تجريبية بالكامل — الأسماء والدرجات وهمية، والجلسة هنا محاكاة للعرض.</div>
+  </main>
+</div>

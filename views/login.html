@@ -1,0 +1,50 @@
+<div data-demo-bar></div>
+<header data-nav data-root=""></header>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+      <img src="/assets/img/logo.svg" width="44" height="44" alt="DWD" />
+      <div>
+        <h1 style="margin:0">تسجيل الدخول</h1>
+        <p class="sub" style="margin:0">بوابة الطالب والدكتور — حساب واحد لكل دور</p>
+      </div>
+    </div>
+
+    <div class="role-switch">
+      <button type="button" data-role="student" class="on">طالب</button>
+      <button type="button" data-role="doctor">دكتور</button>
+    </div>
+
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="email">البريد الجامعي</label>
+        <input id="email" type="email" dir="ltr" placeholder="s001@dwd.demo" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="password">كلمة المرور</label>
+        <input id="password" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+      <button class="btn btn-primary" type="submit" id="submit-btn">دخول</button>
+      <div class="form-err" id="err"></div>
+    </form>
+
+    <div class="demo-box">
+      <div style="margin-bottom:8px"><b>حسابات تجريبية</b> — البيانات كلها وهمية</div>
+      <div class="row">
+        <span>طالب: <code>s001@dwd.demo</code></span>
+        <button type="button" data-fill="student">استخدم</button>
+      </div>
+      <div class="row">
+        <span>دكتور: <code>d001@dwd.demo</code></span>
+        <button type="button" data-fill="doctor">استخدم</button>
+      </div>
+      <div class="row" style="border-top:1px solid rgba(255,255,255,.07);margin-top:6px;padding-top:8px">
+        <span>كلمة المرور للاتنين</span>
+        <code id="demo-pass">DwdDemo#2026</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer data-footer data-root=""></footer>

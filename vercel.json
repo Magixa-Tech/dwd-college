@@ -1,14 +1,17 @@
 {
   "cleanUrls": false,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": false },
+    { "source": "/login.html", "destination": "/login", "permanent": false },
+    { "source": "/portal/login.html", "destination": "/login", "permanent": false },
+    { "source": "/portal/student.html", "destination": "/portal/student", "permanent": false },
+    { "source": "/portal/doctor.html", "destination": "/portal/doctor", "permanent": false },
+    { "source": "/colleges/computing.html", "destination": "/colleges/computing", "permanent": false },
+    { "source": "/colleges/engineering.html", "destination": "/colleges/engineering", "permanent": false },
+    { "source": "/colleges/business.html", "destination": "/colleges/business", "permanent": false }
+  ],
   "rewrites": [
-    { "source": "/login", "destination": "/login.html" },
-    { "source": "/portal", "destination": "/login.html" },
-    { "source": "/portal/login", "destination": "/login.html" },
-    { "source": "/portal/student", "destination": "/portal/student.html" },
-    { "source": "/portal/doctor", "destination": "/portal/doctor.html" },
-    { "source": "/colleges/computing", "destination": "/colleges/computing.html" },
-    { "source": "/colleges/engineering", "destination": "/colleges/engineering.html" },
-    { "source": "/colleges/business", "destination": "/colleges/business.html" }
+    { "source": "/((?!assets/|views/|favicon|manifest|sw\\.js|robots\\.txt).*)", "destination": "/index.html" }
   ]
 }

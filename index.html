@@ -4,189 +4,21 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DWD — مجمع تعليمي بثلاث كليات</title>
-<meta name="description" content="DWD منصة تعليمية متكاملة: ثلاث كليات، مواد وتكليفات ودرجات وحضور بالـGPS في مكان واحد. موقع عرض توضيحي ببيانات تجريبية." />
-<link rel="icon" href="assets/img/favicon.svg" />
-<link rel="stylesheet" href="assets/css/style.css" />
+<meta name="description" content="DWD منصة تعليمية متكاملة: ثلاث كليات، مواد وتكليفات ودرجات وحضور في مكان واحد. بيانات تجريبية." />
+<meta name="theme-color" content="#0B1220" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/assets/css/style.css" />
 </head>
 <body>
-
-<div data-demo-bar></div>
-<header data-nav data-root=""></header>
-
-<!-- ================= HERO ================= -->
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <span class="pill"><i></i> ثلاث كليات · منصة واحدة</span>
-      <h1 class="hero-title">كلية <span class="grad">DWD</span><br />تعليم بيشتغل على الأرض</h1>
-      <p class="lead">
-        مواد، تكليفات، درجات، وحضور بالـGPS — كل حاجة للطالب والدكتور في منصة واحدة.
-        ثلاث كليات تحت مظلة واحدة، ولوحة تحكم بتقول لك اللي بيحصل النهاردة.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="login.html">ادخل على المنصة</a>
-        <a class="btn btn-ghost" href="#colleges">اتفرج على الكليات</a>
-      </div>
-    </div>
-
-    <div class="hero-visual">
-      <div class="hero-card">
-        <div class="hc-head">
-          <span class="hc-title">لوحة الكليات — الفصل الحالي</span>
-          <span class="dots"><i></i><i></i><i></i></span>
-        </div>
-        <div id="hero-rows"></div>
-        <div class="mini-row" style="margin-top:14px">
-          <span class="val">نسبة الحضور العام</span>
-          <span class="bar"><span style="width:87%;background:linear-gradient(90deg,#6C8CFF,#A855F7)"></span></span>
-          <span class="val">87%</span>
-        </div>
-      </div>
-      <div class="float-badge">
-        <span style="width:9px;height:9px;border-radius:50%;background:#6ee7b7;box-shadow:0 0 12px #6ee7b7"></span>
-        <span><b>جلسة حضور مفتوحة</b> — قاعة 102</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="wrap">
-    <div class="stats reveal">
-      <div class="stat"><div class="n" data-count="240">0</div><div class="l">طالب مسجّل</div></div>
-      <div class="stat"><div class="n" data-count="32">0</div><div class="l">عضو هيئة تدريس</div></div>
-      <div class="stat"><div class="n" data-count="18">0</div><div class="l">مادة دراسية</div></div>
-      <div class="stat"><div class="n" data-count="3">0</div><div class="l">كليات</div></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= COLLEGES ================= -->
-<section class="block" id="colleges">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">الكليات</span>
-      <h2>ثلاث كليات تحت اسم واحد</h2>
-      <p>كل كلية ليها برامجها ودكاترتها وجدولها، وكلهم بيدخلوا من نفس البوابة.</p>
-    </div>
-    <div class="colleges" id="colleges-grid"></div>
-  </div>
-</section>
-
-<!-- ================= LEADERSHIP ================= -->
-<section class="block" id="leadership" style="padding-bottom:10px">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">قيادة الكلية</span>
-      <h2>اللي بيدير الكلية</h2>
-      <p>مكتب رئيس الكلية ونوابه وعمادة شؤون الطلاب — كل الاستفسارات الرسمية بتمر من هنا.</p>
-    </div>
-    <div class="features" id="leadership-grid"></div>
-  </div>
-</section>
-
-<!-- ================= PLATFORM ================= -->
-<section class="block" id="platform">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">المنصة</span>
-      <h2>اللي بيحصل في الكلية، على شاشة واحدة</h2>
-      <p>مش موقع تعريفي وخلاص — ده نظام شغّال: تسجيل دخول حقيقي، بيانات كل طالب، وصلاحيات لكل دور.</p>
-    </div>
-    <div class="features">
-      <div class="feature reveal"><div class="fi" data-icon="book"></div><h4>مواد ومحاضرات</h4><p>كل مادة ليها صفحتها، ملفاتها، ودكتورها، وجدولها الأسبوعي.</p></div>
-      <div class="feature reveal"><div class="fi" data-icon="task"></div><h4>تكليفات ومشاريع</h4><p>الدكتور ينشر التكليف بموعده ودرجته، والطالب يشوف حالته ودرجته فورًا.</p></div>
-      <div class="feature reveal"><div class="fi" data-icon="pin"></div><h4>حضور بالـGPS</h4><p>جلسة حضور بتفتح لدقايق محددة، وبس اللي جوه نطاق القاعة يقدر يسجّل.</p></div>
-      <div class="feature reveal"><div class="fi" data-icon="grade"></div><h4>درجات ومعدل</h4><p>درجات التكليفات بتتجمّع تلقائيًا على المادة، والمعدل التراكمي بيتحدّث.</p></div>
-      <div class="feature reveal"><div class="fi" data-icon="shield"></div><h4>صلاحيات واضحة</h4><p>الطالب يشوف بياناته هو بس، والدكتور يشوف طلبة مواده بس.</p></div>
-      <div class="feature reveal"><div class="fi" data-icon="spark"></div><h4>تنبيهات وإعلانات</h4><p>إعلانات الكلية والمواعيد المهمة بتوصل للطالب على لوحته أول ما يدخل.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= HOW ================= -->
-<section class="block" id="how">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">إزاي بتشتغل</span>
-      <h2>أربع خطوات من الدخول للتسليم</h2>
-    </div>
-    <div class="steps">
-      <div class="step reveal"><h4>دخول بحساب الكلية</h4><p>بريد وكلمة مرور من عندنا، والنظام يعرف لو الدور طالب ولا دكتور.</p></div>
-      <div class="step reveal"><h4>المواد والجدول</h4><p>المواد المسجّلة، مواعيد المحاضرات، والقاعات — على اللوحة أول ما تدخل.</p></div>
-      <div class="step reveal"><h4>الحضور والتكليف</h4><p>تسجيل حضور في وقته، وتسليم التكليف قبل الميعاد.</p></div>
-      <div class="step reveal"><h4>الدرجة والمعدل</h4><p>الدرجة بتظهر في كشف المادة، والمعدل بيتحدّث لوحده.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= CTA ================= -->
-<section class="block">
-  <div class="wrap">
-    <div class="cta-band reveal">
-      <div>
-        <h3>جرّب المنصة بحساب تجريبي</h3>
-        <p>حساب طالب وحساب دكتور جاهزين — من غير تسجيل ولا بيانات.</p>
-      </div>
-      <a class="btn btn-primary" href="login.html">دخول تجريبي</a>
-    </div>
-  </div>
-</section>
-
-<footer data-footer data-root=""></footer>
+<main id="view">
+  <div style="min-height:70vh;display:grid;place-items:center;color:#64748b">بيتحمّل…</div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/config.js"></script>
-<script src="assets/js/seed.js"></script>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/ui.js"></script>
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    /* أيقونات المزايا */
-    document.querySelectorAll("[data-icon]").forEach(function (el) {
-      el.innerHTML = DWDUI.ICONS[el.dataset.icon] || "";
-    });
-
-    /* كروت الكليات من ملف الإعداد */
-    var grid = document.getElementById("colleges-grid");
-    grid.innerHTML = DWD_CONFIG.colleges.map(function (c) {
-      return '<a class="college-card reveal" style="--c:' + c.color + '" href="colleges/' + c.id + '.html">' +
-        '<div class="cc-icon">' + (DWDUI.ICONS[c.icon] || "") + "</div>" +
-        "<h3>" + c.name + "</h3>" +
-        '<span class="tag">' + c.tagline + "</span>" +
-        "<p>" + c.desc + "</p>" +
-        '<div class="cc-meta"><span><b>' + c.stats.students.toLocaleString("en-US") + "</b> طالب</span>" +
-        "<span><b>" + c.stats.doctors + "</b> دكتور</span>" +
-        "<span><b>" + c.stats.courses + "</b> مادة</span></div>" +
-        '<span class="cc-link">برامج الكلية ←</span></a>';
-    }).join("");
-
-    /* قيادة الكلية */
-    var lg = document.getElementById("leadership-grid");
-    if (lg) {
-      lg.innerHTML = (DWD_CONFIG.leadership || []).map(function (p) {
-        return '<div class="feature leader reveal" style="--c:' + p.color + '">' +
-          '<div class="leader-avatar" style="--c:' + p.color + '">' +
-            p.name.split(" ").filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("") +
-          "</div>" +
-          '<h4 style="margin-top:14px">' + p.name + "</h4>" +
-          '<p style="color:' + p.color + ';font-weight:700;font-size:13.5px;margin-bottom:8px">' + p.title + "</p>" +
-          '<p style="font-size:13px">مكتب الكلية — المواعيد من الأحد للخميس، 9ص إلى 2م.</p>' +
-          "</div>";
-      }).join("");
-    }
-
-    /* صفوف الكارد في الهيرو */
-    var rows = document.getElementById("hero-rows");
-    rows.innerHTML = DWD_CONFIG.colleges.map(function (c, i) {
-      var pct = [92, 81, 88][i] || 85;
-      return '<div class="mini-row">' +
-        '<span style="width:8px;height:8px;border-radius:50%;background:' + c.color + '"></span>' +
-        '<span style="font-size:13px;min-width:104px">' + c.short + "</span>" +
-        '<span class="bar"><span style="width:' + pct + '%;background:' + c.color + '"></span></span>' +
-        '<span class="val">' + pct + "%</span></div>";
-    }).join("");
-
-    DWDUI.reveal();
-  });
-</script>
+<script src="/assets/js/config.js"></script>
+<script src="/assets/js/seed.js"></script>
+<script src="/assets/js/data.js"></script>
+<script src="/assets/js/ui.js"></script>
+<script src="/assets/js/router.js"></script>
 </body>
 </html>
