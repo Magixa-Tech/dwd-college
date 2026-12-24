@@ -42,6 +42,8 @@
 
     /* لو داخل بالفعل */
     DWD.currentUser().then(function (u) {
-      if (u) location.href = u.role === "doctor" ? "portal/doctor.html" : "portal/student.html";
-    });
+      if (!u) return;
+      if (window.DWD_NAV) window.DWD_NAV(u.role === "doctor" ? "/portal/doctor" : "/portal/student", true);
+      else location.href = u.role === "doctor" ? "/portal/doctor" : "/portal/student";
+    }).catch(function () {});
   });

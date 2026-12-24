@@ -43,7 +43,14 @@
     });
   }
 
+  let rendering = false;
   async function render(route) {
+    if (rendering) return;
+    rendering = true;
+    try { await renderView(route); } finally { rendering = false; }
+  }
+
+  async function renderView(route) {
     const name = route.view === "portal" ? "portal-gate" : route.view;
     const host = VIEW();
     host.innerHTML = '<div style="min-height:60vh;display:grid;place-items:center;color:#64748b">بيتحمّل…</div>';
@@ -108,5 +115,14 @@
   });
 
   window.DWD_NAV = navigate;
-  document.addEventListener("DOMContentLoaded", function () { navigate(location.pathname + location.search, true); });
+
+  /* البداية مرة واحدة بس — عشان ما يحصلش loop مع حدث DOMContentLoaded اللي بنبعته بعد كل صفحة */
+  let started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    navigate(location.pathname + location.search, true);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
 })();
