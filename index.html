@@ -71,6 +71,18 @@
   </div>
 </section>
 
+<!-- ================= LEADERSHIP ================= -->
+<section class="block" id="leadership" style="padding-bottom:10px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">قيادة الكلية</span>
+      <h2>اللي بيدير الكلية</h2>
+      <p>مكتب رئيس الكلية ونوابه وعمادة شؤون الطلاب — كل الاستفسارات الرسمية بتمر من هنا.</p>
+    </div>
+    <div class="features" id="leadership-grid"></div>
+  </div>
+</section>
+
 <!-- ================= PLATFORM ================= -->
 <section class="block" id="platform">
   <div class="wrap">
@@ -146,6 +158,21 @@
         "<span><b>" + c.stats.courses + "</b> مادة</span></div>" +
         '<span class="cc-link">برامج الكلية ←</span></a>';
     }).join("");
+
+    /* قيادة الكلية */
+    var lg = document.getElementById("leadership-grid");
+    if (lg) {
+      lg.innerHTML = (DWD_CONFIG.leadership || []).map(function (p) {
+        return '<div class="feature leader reveal" style="--c:' + p.color + '">' +
+          '<div class="leader-avatar" style="--c:' + p.color + '">' +
+            p.name.split(" ").filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("") +
+          "</div>" +
+          '<h4 style="margin-top:14px">' + p.name + "</h4>" +
+          '<p style="color:' + p.color + ';font-weight:700;font-size:13.5px;margin-bottom:8px">' + p.title + "</p>" +
+          '<p style="font-size:13px">مكتب الكلية — المواعيد من الأحد للخميس، 9ص إلى 2م.</p>' +
+          "</div>";
+      }).join("");
+    }
 
     /* صفوف الكارد في الهيرو */
     var rows = document.getElementById("hero-rows");
