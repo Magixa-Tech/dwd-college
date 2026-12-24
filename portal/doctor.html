@@ -87,6 +87,7 @@
   </main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../assets/js/config.js"></script>
 <script src="../assets/js/seed.js"></script>
 <script src="../assets/js/data.js"></script>
@@ -94,7 +95,7 @@
 <script>
 (async function () {
   /* وضع المعاينة: ?demo=1 بيدخل بحساب العرض (في وضع العرض المحلي بس) */
-  if (!DWD.live && new URLSearchParams(location.search).get("demo")) {
+  if (new URLSearchParams(location.search).get("demo")) {
     var a = (DWD_CONFIG.demoAccounts || []).find(function (x) { return x.role === "doctor"; });
     if (a) { try { await DWD.signIn(a.email, a.password); } catch (e) {} }
   }

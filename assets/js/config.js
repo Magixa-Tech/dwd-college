@@ -56,8 +56,8 @@ window.DWD_CONFIG = {
 
   /* ---- سوبابيز (الدخول والبيانات الحقيقية) ---- */
   supabase: {
-    url: "",      // مثال: https://xxxxx.supabase.co
-    anonKey: "",  // المفتاح العام (anon) — آمن إنه يظهر في المتصفح
+    url: "https://suziirfasrahhaqffymz.supabase.co",
+    anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1emlpcmZhc3JhaGhhcWZmeW16Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjYzNDcwODUsImV4cCI6MjA4MTkyMzA4NX0.ev0RubDLAVtnPxaTfQotPGN01dCFymBAwytLwebuN9Y",
   },
 
   /* ---- حسابات العرض التجريبية اللي بتظهر في صفحة الدخول ---- */

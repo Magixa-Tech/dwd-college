@@ -240,7 +240,7 @@ for a in assignments:
 sessions = []
 records = []
 for c in courses:
-    for k in range(6):
+    for k in range(4):
         d = today - datetime.timedelta(days=7 * k + random.randint(0, 4))
         sid_ = uid(f"session:{c['code']}:{k}")
         sessions.append({
@@ -253,6 +253,8 @@ for c in courses:
         })
         roster = [e["student_id"] for e in enrollments if e["course_id"] == c["id"]]
         for st in roster:
+            if random.random() < 0.38:
+                continue  # مش كل الطلبة مسجلين حضور في كل جلسة
             r = random.random()
             if r < 0.78:
                 records.append({"session_id": sid_, "student_id": st, "status": "حاضر",

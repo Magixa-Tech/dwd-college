@@ -1,23 +1,24 @@
 /* ============================================================================
    DWD — طبقة البيانات
-   - لو سوبابيز متظبطة في config.js: الدخول والقراءة من سوبابيز فعلاً.
-   - لو لأ: وضع عرض محلي بيقرأ من seed.js (نفس الشكل) عشان الصفحات تبان مليانة.
+   - سوبابيز متظبطة: الدخول والقراءة من جداول demo_* بصلاحيات RLS.
+   - لو مش متظبطة: وضع عرض محلي من seed.js (نفس الشكل) عشان الصفحات تبان مليانة.
    ========================================================================== */
 (function () {
   const CFG = window.DWD_CONFIG || {};
   const SB = CFG.supabase || {};
   const live = !!(SB.url && SB.anonKey);
+  const P = "demo_";
   let sb = null;
+  let LIVE = null;          // بيانات المستخدم الحالي من سوبابيز
+  let me = null;
 
   function client() {
     if (!live) return null;
-    if (!sb && window.supabase) {
-      sb = window.supabase.createClient(SB.url, SB.anonKey);
-    }
+    if (!sb && window.supabase) sb = window.supabase.createClient(SB.url, SB.anonKey);
     return sb;
   }
 
-  /* ---------- colleges: config هو المصدر، seed بيكمّله ---------- */
+  /* ---------- الكليات: config هو المصدر ---------- */
   function colleges() {
     const seedCols = (window.DWD_SEED && window.DWD_SEED.meta.colleges) || [];
     return (CFG.colleges || []).map((c) => {
@@ -25,23 +26,33 @@
       return Object.assign({}, s, c);
     });
   }
-  function college(id) {
-    return colleges().find((c) => c.id === id) || colleges()[0];
+  function college(id) { return colleges().find((c) => c.id === id) || colleges()[0]; }
+
+  /* ---------- مصدر البيانات الحالي ---------- */
+  function ds() {
+    if (LIVE) return LIVE;
+    const s = window.DWD_SEED || {};
+    return {
+      students: s.students || [], doctors: s.doctors || [], courses: s.courses || [],
+      enrollments: s.enrollments || [], assignments: s.assignments || [],
+      submissions: s.submissions || [], sessions: s.sessions || [],
+      attendance: s.attendance || [], announcements: s.announcements || [],
+    };
   }
 
-  const seed = () => window.DWD_SEED || {};
+  /* ---------- الجلسة ---------- */
+  const KEY = "dwd.session";
+  const save = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} };
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } };
+  const clear = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
 
-  /* ============================ AUTH ============================ */
-  const SESSION_KEY = "dwd.session";
-
-  function saveSession(profile) {
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify(profile)); } catch (e) {}
-  }
-  function readSession() {
-    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { return null; }
-  }
-  function clearSession() {
-    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  function mapProfile(row, role) {
+    return {
+      id: row.id, name: row.full_name, role: row.role || role,
+      college: row.college_id, program: row.program_id, level: row.level,
+      student_no: row.student_no, email: row.email, title: row.title,
+      initials: row.initials, color: row.color, gpa: row.gpa,
+    };
   }
 
   async function signIn(email, password) {
@@ -52,65 +63,43 @@
       const c = client();
       const { data, error } = await c.auth.signInWithPassword({ email, password });
       if (error) throw new Error("البريد أو كلمة المرور غير صحيحة.");
-      const { data: prof, error: perr } = await c
-        .from("profiles").select("*").eq("id", data.user.id).single();
+      const { data: prof, error: perr } = await c.from(P + "profiles").select("*").eq("id", data.user.id).single();
       if (perr || !prof) throw new Error("الحساب مش مربوط بملف طالب أو دكتور.");
-      const p = normalise(prof);
-      saveSession(p);
+      const p = mapProfile(prof);
+      save(p); me = p;
       return p;
     }
 
-    /* ---- وضع العرض المحلي ---- */
-    const accounts = CFG.demoAccounts || [];
-    const allowed = accounts.some((a) => a.email.toLowerCase() === email && a.password === password)
-      || password === (accounts[0] && accounts[0].password);
+    const accs = CFG.demoAccounts || [];
+    const allowed = accs.some((a) => a.email.toLowerCase() === email && a.password === password)
+      || password === (accs[0] && accs[0].password);
     if (!allowed) throw new Error("البريد أو كلمة المرور غير صحيحة.");
 
-    const S = seed();
-    let found = (S.students || []).find((s) => s.email.toLowerCase() === email);
-    if (!found) found = (S.doctors || []).find((d) => d.email.toLowerCase() === email);
-    if (!found) {
-      // أي بريد @dwd.demo بكلمة المرور التجريبية يدخل كطالب
-      const s = (S.students || [])[0];
-      found = Object.assign({}, s, { email });
-    }
-    const p = normalise(found, found.title ? "doctor" : "student");
-    saveSession(p);
+    const S = window.DWD_SEED || {};
+    let found = (S.students || []).find((s) => s.email.toLowerCase() === email)
+      || (S.doctors || []).find((d) => d.email.toLowerCase() === email);
+    if (!found) found = Object.assign({}, (S.students || [])[0], { email });
+    const p = mapProfile(found, found.title ? "doctor" : "student");
+    save(p); me = p;
     return p;
   }
 
   async function signOut() {
     if (live) { try { await client().auth.signOut(); } catch (e) {} }
-    clearSession();
-    location.href = relRoot() + "login.html";
-  }
-
-  function normalise(row, fallbackRole) {
-    return {
-      id: row.id,
-      name: row.full_name || row.name,
-      role: row.role || fallbackRole || (row.title ? "doctor" : "student"),
-      college: row.college_id || row.college,
-      program: row.program_id || row.program,
-      level: row.level,
-      student_no: row.student_no,
-      email: row.email,
-      title: row.title,
-      initials: row.initials,
-      color: row.color,
-      gpa: row.gpa,
-    };
+    clear(); LIVE = null; me = null;
+    location.href = root() + "login.html";
   }
 
   async function currentUser() {
-    const s = readSession();
-    if (s) return s;
+    if (me) return me;
+    const s = read();
+    if (s) { me = s; return s; }
     if (live) {
       const c = client();
       const { data } = await c.auth.getUser();
       if (data && data.user) {
-        const { data: prof } = await c.from("profiles").select("*").eq("id", data.user.id).single();
-        if (prof) { const p = normalise(prof); saveSession(p); return p; }
+        const { data: prof } = await c.from(P + "profiles").select("*").eq("id", data.user.id).single();
+        if (prof) { me = mapProfile(prof); save(me); return me; }
       }
     }
     return null;
@@ -118,50 +107,92 @@
 
   async function requireRole(role) {
     const u = await currentUser();
-    if (!u) { location.href = relRoot() + "login.html"; return null; }
-    if (role && u.role !== role) { location.href = relRoot() + "portal/" + (u.role === "doctor" ? "doctor.html" : "student.html"); return null; }
+    if (!u) { location.href = root() + "login.html"; return null; }
+    if (role && u.role !== role) {
+      location.href = root() + "portal/" + (u.role === "doctor" ? "doctor.html" : "student.html");
+      return null;
+    }
+    await loadUserData(u);
     return u;
   }
 
-  function relRoot() {
+  function root() {
     return location.pathname.includes("/portal/") || location.pathname.includes("/colleges/") ? "../" : "";
   }
 
-  /* ============================ DATA ============================ */
-  function byCourse(courseId) {
-    const S = seed();
-    return {
-      course: (S.courses || []).find((c) => c.id === courseId),
-      assignments: (S.assignments || []).filter((a) => a.course_id === courseId),
-      submissions: (S.submissions || []).filter((s) => (S.assignments || []).some((a) => a.id === s.assignment_id && a.course_id === courseId)),
-      sessions: (S.sessions || []).filter((x) => x.course_id === courseId),
+  /* ---------- تحميل بيانات المستخدم من سوبابيز ---------- */
+  async function loadUserData(profile) {
+    if (!live) return null;
+    const c = client();
+    const [courses, enrolls, profs, anns] = await Promise.all([
+      c.from(P + "courses").select("*"),
+      c.from(P + "enrollments").select("*"),
+      c.from(P + "profiles").select("*"),
+      c.from(P + "announcements").select("*"),
+    ]);
+    const coursesRows = courses.data || [];
+    const ids = coursesRows.map((x) => x.id);
+    const [assigns, subs, sess] = await Promise.all([
+      c.from(P + "assignments").select("*").in("course_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),
+      c.from(P + "submissions").select("*"),
+      c.from(P + "sessions").select("*").in("course_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),
+    ]);
+    const sessRows = sess.data || [];
+    const sid = sessRows.map((x) => x.id);
+    const att = await c.from(P + "attendance").select("*")
+      .in("session_id", sid.length ? sid : ["00000000-0000-0000-0000-000000000000"]);
+
+    const people = (profs.data || []).map((r) => mapProfile(r));
+    LIVE = {
+      doctors: people.filter((p) => p.role === "doctor"),
+      students: people.filter((p) => p.role === "student"),
+      courses: coursesRows.map((r) => ({
+        id: r.id, code: r.code, name: r.name_ar, college: r.college_id, doctor_id: r.doctor_id,
+        credits: r.credits, level: r.level, room: r.room, day: r.day, slot: r.slot,
+      })),
+      enrollments: (enrolls.data || []).map((r) => ({ student_id: r.student_id, course_id: r.course_id })),
+      assignments: (assigns.data || []).map((r) => ({
+        id: r.id, course_id: r.course_id, title: r.title, kind: r.kind,
+        due_at: r.due_at, max_score: r.max_score,
+      })),
+      submissions: (subs.data || []).map((r) => ({
+        id: r.id, assignment_id: r.assignment_id, student_id: r.student_id,
+        score: r.score === null ? null : Number(r.score), status: r.status,
+      })),
+      sessions: sessRows.map((r) => ({
+        id: r.id, course_id: r.course_id, date: r.session_date,
+        opens_at: r.opens_at, closes_at: r.closes_at,
+      })),
+      attendance: (att.data || []).map((r) => ({
+        session_id: r.session_id, student_id: r.student_id, status: r.status, distance_m: r.distance_m,
+      })),
+      announcements: (anns.data || []).map((r) => ({
+        id: r.id, college: r.college_id, title: r.title, body: r.body, created_at: r.created_at,
+      })),
     };
+    return LIVE;
   }
 
+  /* ---------- استعلامات ---------- */
   function doctorOf(course) {
-    const S = seed();
-    return (S.doctors || []).find((d) => d.id === course.doctor_id) || { name: "—", initials: "—" };
+    return ds().doctors.find((d) => d.id === course.doctor_id) || { name: "—", initials: "—" };
   }
-
   function studentCourses(studentId) {
-    const S = seed();
-    const ids = (S.enrollments || []).filter((e) => e.student_id === studentId).map((e) => e.course_id);
-    return (S.courses || []).filter((c) => ids.includes(c.id));
+    const d = ds();
+    const ids = d.enrollments.filter((e) => e.student_id === studentId).map((e) => e.course_id);
+    return d.courses.filter((c) => ids.includes(c.id));
   }
-
   function courseStudents(courseId) {
-    const S = seed();
-    const ids = (S.enrollments || []).filter((e) => e.course_id === courseId).map((e) => e.student_id);
-    return (S.students || []).filter((s) => ids.includes(s.id));
+    const d = ds();
+    const ids = d.enrollments.filter((e) => e.course_id === courseId).map((e) => e.student_id);
+    return d.students.filter((s) => ids.includes(s.id));
   }
-
   function studentAssignments(studentId) {
-    const S = seed();
-    const courses = studentCourses(studentId);
+    const d = ds();
     const out = [];
-    courses.forEach((c) => {
-      (S.assignments || []).filter((a) => a.course_id === c.id).forEach((a) => {
-        const sub = (S.submissions || []).find((s) => s.assignment_id === a.id && s.student_id === studentId);
+    studentCourses(studentId).forEach((c) => {
+      d.assignments.filter((a) => a.course_id === c.id).forEach((a) => {
+        const sub = d.submissions.find((s) => s.assignment_id === a.id && s.student_id === studentId);
         out.push({
           id: a.id, title: a.title, kind: a.kind, due_at: a.due_at, max_score: a.max_score,
           course: c, score: sub ? sub.score : null, status: sub ? sub.status : "لم يُسلَّم",
@@ -170,57 +201,48 @@
     });
     return out.sort((x, y) => new Date(x.due_at) - new Date(y.due_at));
   }
-
   function studentAttendance(studentId) {
-    const S = seed();
-    const rows = (S.attendance || []).filter((r) => r.student_id === studentId);
-    const out = rows.map((r) => {
-      const sess = (S.sessions || []).find((s) => s.id === r.session_id) || {};
-      const course = (S.courses || []).find((c) => c.id === sess.course_id) || {};
+    const d = ds();
+    const rows = d.attendance.filter((r) => r.student_id === studentId).map((r) => {
+      const sess = d.sessions.find((s) => s.id === r.session_id) || {};
+      const course = d.courses.find((c) => c.id === sess.course_id) || {};
       return { date: sess.date, course: course.name || "—", code: course.code || "", status: r.status, distance: r.distance_m };
     }).filter((r) => r.date).sort((a, b) => (a.date < b.date ? 1 : -1));
-    const present = out.filter((r) => r.status === "حاضر" || r.status === "متأخر").length;
-    return { rows: out, pct: out.length ? Math.round((present / out.length) * 100) : 0, total: out.length, present };
+    const present = rows.filter((r) => r.status === "حاضر" || r.status === "متأخر").length;
+    return { rows, pct: rows.length ? Math.round((present / rows.length) * 100) : 0, total: rows.length, present };
   }
+  const gradeOf = (pct) => pct >= 90 ? "A" : pct >= 85 ? "A-" : pct >= 80 ? "B+" : pct >= 75 ? "B"
+    : pct >= 70 ? "C+" : pct >= 65 ? "C" : pct >= 60 ? "D" : "F";
 
   function studentGrades(studentId) {
-    const courses = studentCourses(studentId);
-    const S = seed();
-    return courses.map((c) => {
-      const subs = (S.submissions || []).filter((s) => s.student_id === studentId
-        && (S.assignments || []).some((a) => a.id === s.assignment_id && a.course_id === c.id && s.score != null));
+    const d = ds();
+    return studentCourses(studentId).map((c) => {
+      const subs = d.submissions.filter((s) => s.student_id === studentId && s.score != null
+        && d.assignments.some((a) => a.id === s.assignment_id && a.course_id === c.id));
       const got = subs.reduce((t, s) => t + (s.score || 0), 0);
-      const max = subs.reduce((t, s) => t + (((S.assignments || []).find((a) => a.id === s.assignment_id) || {}).max_score || 0), 0);
+      const max = subs.reduce((t, s) => t + ((d.assignments.find((a) => a.id === s.assignment_id) || {}).max_score || 0), 0);
       const pct = max ? Math.round((got / max) * 100) : 0;
-      const grade = pct >= 90 ? "A" : pct >= 85 ? "A-" : pct >= 80 ? "B+" : pct >= 75 ? "B"
-        : pct >= 70 ? "C+" : pct >= 65 ? "C" : pct >= 60 ? "D" : "F";
-      return { course: c, got: Math.round(got), max, pct, grade, graded: subs.length };
+      return { course: c, got: Math.round(got), max, pct, grade: gradeOf(pct), graded: subs.length };
     });
   }
-
   function announcementsFor(collegeId) {
-    return (seed().announcements || [])
-      .filter((a) => !a.college || a.college === collegeId)
+    return ds().announcements.filter((a) => !a.college || a.college === collegeId)
       .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
   }
-
-  function doctorCourses(doctorId) {
-    return (seed().courses || []).filter((c) => c.doctor_id === doctorId);
-  }
-
+  function doctorCourses(doctorId) { return ds().courses.filter((c) => c.doctor_id === doctorId); }
   function liveSessions(courseIds) {
     const now = Date.now();
-    return (seed().sessions || []).filter((s) => courseIds.includes(s.course_id)
+    return ds().sessions.filter((s) => courseIds.includes(s.course_id)
       && new Date(s.opens_at).getTime() <= now && new Date(s.closes_at).getTime() >= now);
   }
 
-  /* ============================ HELPERS ============================ */
+  /* ---------- تنسيق ---------- */
+  const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   function fmtDate(iso) {
     if (!iso) return "—";
     const d = new Date(iso);
-    const months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-                    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-    return d.getDate() + " " + months[d.getMonth()];
+    return d.getDate() + " " + MONTHS[d.getMonth()];
   }
   function daysLeft(iso) {
     const d = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);
@@ -231,10 +253,9 @@
   }
 
   window.DWD = {
-    live,
-    colleges, college, signIn, signOut, currentUser, requireRole,
+    live, colleges, college, signIn, signOut, currentUser, requireRole, loadUserData,
     doctorOf, studentCourses, courseStudents, studentAssignments, studentAttendance,
-    studentGrades, announcementsFor, doctorCourses, liveSessions, byCourse,
-    fmtDate, daysLeft, seed,
+    studentGrades, announcementsFor, doctorCourses, liveSessions, byCourse: null,
+    fmtDate, daysLeft, gradeOf, seed: ds,
   };
 })();
